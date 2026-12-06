@@ -8,4 +8,9 @@ def pregunta_01():
         40
     """
 
-    raise NotImplementedError
+import pandas as pd
+
+
+def pregunta_01():
+    df = pd.read_csv("data/tbl0.tsv", sep="\t")
+    return len(df)

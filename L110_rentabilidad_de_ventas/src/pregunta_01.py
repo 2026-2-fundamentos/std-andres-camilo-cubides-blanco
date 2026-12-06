@@ -50,4 +50,93 @@ def pregunta_01() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
         ...
     """
 
-    raise NotImplementedError
+import os
+
+import pandas as pd
+
+
+def _resumen(grupo):
+    """Calcula las medidas comunes de un grupo de líneas de pedido."""
+    ventas = grupo["Sales"].sum()
+    utilidad = grupo["Profit"].sum()
+    con_perdida = grupo["Profit"] < 0
+    return pd.Series(
+        {
+            "lines": len(grupo),
+            "sales": round(ventas, 4),
+            "profit": round(utilidad, 4),
+            "profit_margin": round(utilidad / ventas, 4),
+            "loss_lines": int(con_perdida.sum()),
+            "loss_line_rate": round(con_perdida.mean(), 4),
+            "lost_profit": round(-grupo.loc[con_perdida, "Profit"].sum(), 4),
+        }
+    )
+
+
+def pregunta_01() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    df = pd.read_csv(
+        "data/superstore_orders.csv.gz", sep=";", decimal=",", encoding="utf-8-sig"
+    )
+
+    # 1. Resumen general (una sola fila)
+    general = _resumen(df)
+    profitability = pd.DataFrame(
+        [
+            {
+                "lines": int(general["lines"]),
+                "orders": int(df["Order ID"].nunique()),
+                "sales": general["sales"],
+                "profit": general["profit"],
+                "profit_margin": general["profit_margin"],
+                "loss_lines": int(general["loss_lines"]),
+                "loss_line_rate": general["loss_line_rate"],
+                "lost_profit": general["lost_profit"],
+            }
+        ]
+    )
+
+    # 2. Resumen por rango de descuento
+    def rango(d):
+        if d == 0:
+            return "0%"
+        if d <= 0.05:
+            return "1%-5%"
+        if d <= 0.10:
+            return "6%-10%"
+        return "más de 10%"
+
+    orden = ["0%", "1%-5%", "6%-10%", "más de 10%"]
+    df["discount_band"] = df["Discount"].apply(rango)
+    discount = (
+        df.groupby("discount_band")[["Sales", "Profit"]]
+        .apply(_resumen)
+        .reindex(orden)
+        .reset_index()
+    )
+    discount["lines"] = discount["lines"].astype(int)
+    discount = discount[
+        ["discount_band", "lines", "sales", "profit", "profit_margin",
+         "loss_line_rate", "lost_profit"]
+    ]
+
+    # 3. Segmentos prioritarios (segmento x categoría, mínimo 100 líneas)
+    claves = ["Customer Segment", "Product Category"]
+    segmentos = (
+        df.groupby(claves)[["Sales", "Profit"]]
+        .apply(_resumen)
+        .reset_index()
+    )
+    segmentos = segmentos[segmentos["lines"] >= 100]
+    segmentos["lines"] = segmentos["lines"].astype(int)
+    priority = (
+        segmentos.sort_values("lost_profit", ascending=False)
+        .head(5)[claves + ["lines", "sales", "profit", "profit_margin", "lost_profit"]]
+        .reset_index(drop=True)
+    )
+
+    os.makedirs("submission", exist_ok=True)
+    profitability.to_csv("submission/profitability_summary.csv", index=False)
+    discount.to_csv("submission/discount_summary.csv", index=False)
+    priority.to_csv("submission/priority_segments.csv", index=False)
+
+    return profitability, discount, priority

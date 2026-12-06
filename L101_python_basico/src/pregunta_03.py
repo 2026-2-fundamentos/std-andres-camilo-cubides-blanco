@@ -9,4 +9,14 @@ def pregunta_03():
         [("A", 53), ("B", 36), ("C", 27), ...]
     """
 
-    raise NotImplementedError
+import gzip
+from collections import defaultdict
+
+
+def pregunta_03():
+    with gzip.open("data/data.csv.gz", "rt", encoding="utf-8") as f:
+        lineas = [l.rstrip("\n").split("\t") for l in f if l.strip()]
+    sumas = defaultdict(int)
+    for c in lineas:
+        sumas[c[0]] += int(c[1])
+    return sorted(sumas.items())

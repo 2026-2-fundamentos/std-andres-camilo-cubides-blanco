@@ -13,4 +13,18 @@ def pregunta_06():
         [("aaa", 1, 9), ("bbb", 1, 9), ...]
     """
 
-    raise NotImplementedError
+import gzip
+from collections import defaultdict
+
+
+def pregunta_06():
+    with gzip.open("data/data.csv.gz", "rt", encoding="utf-8") as f:
+        lineas = [l.rstrip("\n").split("\t") for l in f if l.strip()]
+    valores = defaultdict(list)
+    for c in lineas:
+        for par in c[4].split(","):
+            clave, valor = par.split(":")
+            valores[clave].append(int(valor))
+    return [(k, min(v), max(v)) for k, v in sorted(valores.items())]
+
+

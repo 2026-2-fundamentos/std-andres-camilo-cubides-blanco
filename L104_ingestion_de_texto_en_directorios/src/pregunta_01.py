@@ -26,4 +26,31 @@ def pregunta_01():
         ...
     """
 
-    raise NotImplementedError
+import os
+
+import pandas as pd
+
+
+def pregunta_01():
+    os.makedirs("submission", exist_ok=True)
+
+    for division in ["train", "test"]:
+        frases = []
+        targets = []
+
+        ruta_division = os.path.join("data", division)
+        for sentimiento in sorted(os.listdir(ruta_division)):
+            ruta_sentimiento = os.path.join(ruta_division, sentimiento)
+            if not os.path.isdir(ruta_sentimiento):
+                continue
+
+            for nombre in sorted(os.listdir(ruta_sentimiento)):
+                if not nombre.endswith(".txt"):
+                    continue
+                ruta_archivo = os.path.join(ruta_sentimiento, nombre)
+                with open(ruta_archivo, encoding="utf-8") as f:
+                    frases.append(f.read().strip())
+                targets.append(sentimiento)
+
+        df = pd.DataFrame({"phrase": frases, "target": targets})
+        df.to_csv(f"submission/{division}_dataset.csv", index=False)

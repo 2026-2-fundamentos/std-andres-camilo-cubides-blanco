@@ -9,4 +9,15 @@ def pregunta_02():
         [("A", 8), ("B", 7), ("C", 5), ...]
     """
 
-    raise NotImplementedError
+
+import gzip
+from collections import defaultdict
+
+
+def pregunta_02():
+    with gzip.open("data/data.csv.gz", "rt", encoding="utf-8") as f:
+        lineas = [l.rstrip("\n").split("\t") for l in f if l.strip()]
+    conteo = defaultdict(int)
+    for c in lineas:
+        conteo[c[0]] += 1
+    return sorted(conteo.items())

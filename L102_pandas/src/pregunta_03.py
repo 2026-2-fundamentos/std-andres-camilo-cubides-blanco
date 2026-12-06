@@ -12,5 +12,9 @@ def pregunta_03():
         C     5
         ...
     """
+import pandas as pd
 
-    raise NotImplementedError
+
+def pregunta_03():
+    df = pd.read_csv("data/tbl0.tsv", sep="\t")
+    return df.groupby("c1").size()

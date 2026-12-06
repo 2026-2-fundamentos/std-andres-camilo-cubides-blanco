@@ -15,4 +15,13 @@ def pregunta_10():
         ...
     """
 
-    raise NotImplementedError
+import pandas as pd
+
+
+def pregunta_10():
+    df = pd.read_csv("data/tbl0.tsv", sep="\t")
+    return (
+        df.groupby("c1")["c2"]
+        .apply(lambda s: ":".join(str(x) for x in sorted(s)))
+        .to_frame()
+    )
