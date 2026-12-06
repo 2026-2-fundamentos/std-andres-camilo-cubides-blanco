@@ -1,8 +1,5 @@
-import pandas as pd
 
-
-def pregunta_01() -> tuple[pd.DataFrame, pd.DataFrame]:
-    """
+"""
     Una autoridad aeronáutica publica cada año un ranking de aerolíneas según
     su tasa de demora, y algunas aerolíneas se quejan de que es injusto: las
     demoras se acumulan a lo largo del día, de modo que una aerolínea con
