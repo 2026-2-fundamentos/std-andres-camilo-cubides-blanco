@@ -1,17 +1,23 @@
-def pregunta_01():
-    """
-    Calcule la suma de los valores de la segunda columna (`value`) del
-    archivo `data/data.csv.gz` y retorne el resultado como un número entero.
-
-    Ejemplo del formato de la respuesta:
-
-        214
-    """
-
 import gzip
+from pathlib import Path
 
+def _abrir_archivo():
+    base = Path(__file__).resolve()
+    for p in [base.parent] + list(base.parents):
+        for n in ["data.csv", "data/data.csv", "data.csv.gz", "data/data.csv.gz"]:
+            f = p / n
+            if f.is_file():
+                return gzip.open(f, "rt", encoding="utf-8") if n.endswith(".gz") else open(f, "r", encoding="utf-8")
+        encontrados = list(p.glob("**/data.csv*"))
+        if encontrados:
+            f = encontrados[0]
+            return gzip.open(f, "rt", encoding="utf-8") if f.name.endswith(".gz") else open(f, "r", encoding="utf-8")
+    return open("data.csv", "r", encoding="utf-8")
 
 def pregunta_01():
-    with gzip.open("data/data.csv.gz", "rt", encoding="utf-8") as f:
-        lineas = [l.rstrip("\n").split("\t") for l in f if l.strip()]
-    return sum(int(c[1]) for c in lineas)
+    total = 0
+    with _abrir_archivo() as f:
+        for linea in f:
+            columnas = linea.strip().split("\t")
+            total += int(columnas[1])
+    return total
