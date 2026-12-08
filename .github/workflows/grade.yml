@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+
   workflow_dispatch:
 
 permissions:
@@ -62,15 +63,15 @@ jobs:
           grading_directory = repository_root / "grading"
           logs_directory = grading_directory / "logs"
 
-          grading_directory.mkdir(parents=True, exist_ok=True)
-          logs_directory.mkdir(parents=True, exist_ok=True)
+          grading_directory.mkdir(exist_ok=True)
+          logs_directory.mkdir(exist_ok=True)
 
 
           # -----------------------------------------------------
           # Activity discovery
           # -----------------------------------------------------
 
-          activity_pattern = re.compile(r"^[LP]\d{3}_")
+          activity_pattern = re.compile(r"^[PL]\d{3}_")
 
           activities = sorted(
               (
@@ -191,8 +192,8 @@ jobs:
                       "❌ No valid activity directories were found.\n\n"
                   )
                   file.write(
-                      "An activity must follow the `Lxxx_*` or `Pxxx_*` "
-                      "convention and contain `src/` and `tests/`.\n"
+                  "An activity must follow the `Pxxx_*` or `Lxxx_*` "
+                  "convention and contain `src/` and `tests/`.\n"
                   )
               else:
                   file.write("| Activity | Result |\n")
@@ -285,3 +286,5 @@ jobs:
 
           print("All activities passed.")
           PY
+
+          
